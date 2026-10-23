@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'jira' => [
+        'url' => env('JIRA_URL'),
+    ],
+
 ];

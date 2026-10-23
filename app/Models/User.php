@@ -102,4 +102,25 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return $this->hasMany(RecognitionTrigger::class);
     }
+
+    /**
+     * Whether this user manages the team the other person belongs to.
+     */
+    public function manages(User $other): bool
+    {
+        return $other->team_id !== null
+            && $other->id !== $this->id
+            && $this->managedTeam?->id === $other->team_id;
+    }
+
+    /**
+     * Whole days since this person last received a recognition, or null if never.
+     */
+    public function daysWithoutRecognition(): ?int
+    {
+        $last = $this->getAttribute('received_recognitions_max_created_at')
+            ?? $this->receivedRecognitions()->max('created_at');
+
+        return $last === null ? null : (int) Carbon::parse($last)->diffInDays(now());
+    }
 }
