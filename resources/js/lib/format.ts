@@ -31,3 +31,19 @@ export function firstName(name: string): string {
 function capitalize(text: string): string {
     return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+export function days(value: number | null): string {
+    if (value === null) {
+        return '—';
+    }
+
+    const rounded = Number.isInteger(value)
+        ? String(value)
+        : value.toLocaleString('pt-BR');
+
+    return `${rounded} ${value === 1 ? 'dia' : 'dias'}`;
+}
+
+export function percent(part: number, total: number): string {
+    return total === 0 ? '—' : `${Math.round((part / total) * 100)}%`;
+}

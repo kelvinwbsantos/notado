@@ -64,3 +64,34 @@ export type Option<T extends string = string> = {
     value: T;
     label: string;
 };
+
+export type QueueEntry = {
+    person: Person;
+    days_without_recognition: number | null;
+    deferred: boolean;
+    deferred_at: string | null;
+    triggers: Trigger[];
+};
+
+export type TeamMetrics = {
+    id: number;
+    name: string;
+    jira_project_key: string | null;
+    members: number;
+    recognized: number;
+    unrecognized: number;
+    messages: number;
+    median_latency_days: number | null;
+    peer_share: number | null;
+};
+
+export type SummaryMetrics = {
+    members: number;
+    recognized: number;
+    messages: number;
+    median_latency_days: number | null;
+    concentration: number | null;
+    peer_share: number | null;
+    values_present: string[];
+    values_missing: string[];
+};

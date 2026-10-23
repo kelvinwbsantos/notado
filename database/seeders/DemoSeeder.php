@@ -41,7 +41,7 @@ class DemoSeeder extends Seeder
     public function run(): void
     {
         fake()->seed(2026);
-        $this->values = CultureValue::all()->keyBy('name');
+        $this->values = CultureValue::all()->keyBy('name')->toBase();
 
         $product = Team::create(['name' => 'Produto', 'jira_project_key' => 'PROD']);
         $operations = Team::create(['name' => 'Operações', 'jira_project_key' => 'OPS']);

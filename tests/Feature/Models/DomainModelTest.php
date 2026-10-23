@@ -95,6 +95,7 @@ test('the demo seeder builds the prototype scenario', function () {
     expect($marina->managedTeam->name)->toBe('Produto')
         ->and($marina->managedTeam->members)->toHaveCount(12)
         ->and(CultureValue::count())->toBe(4)
+        ->and(Recognition::doesntHave('values')->count())->toBe(0)
         ->and(RecognitionTrigger::pending()->count())->toBe(6)
         ->and(User::where('name', 'Ana Lima')->first()->recognitionTriggers->first()->contributions)->toHaveCount(2);
 });

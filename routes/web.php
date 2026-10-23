@@ -4,6 +4,7 @@ use App\Http\Controllers\CelebrationController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\RecognitionController;
 use App\Http\Controllers\RecognitionFeedController;
+use App\Http\Controllers\TriggerController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/equipe')->name('home');
@@ -17,7 +18,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('reconhecer', [RecognitionController::class, 'store'])->name('recognitions.store');
     Route::get('pessoas/busca', [PersonController::class, 'search'])->name('people.search');
     Route::get('pessoas/{person}', [PersonController::class, 'show'])->name('people.show');
-    Route::inertia('gatilhos', 'triggers/index')->name('triggers.index');
+    Route::get('gatilhos', [TriggerController::class, 'index'])->name('triggers.index');
+    Route::post('gatilhos/pessoas/{person}/adiar', [TriggerController::class, 'defer'])->name('triggers.defer');
     Route::inertia('lideranca', 'leadership/index')->name('leadership.index');
 });
 

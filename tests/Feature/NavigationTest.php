@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Team;
 use App\Models\User;
 
 dataset('pages', [
@@ -14,8 +15,11 @@ test('guests are redirected to the login page', function (string $route) {
     $this->get(route($route))->assertRedirect(route('login'));
 })->with('pages');
 
-test('authenticated users can visit each section', function (string $route, string $component) {
-    $this->actingAs(User::factory()->create())
+test('managers can visit each section', function (string $route, string $component) {
+    $manager = User::factory()->create();
+    Team::factory()->create(['manager_id' => $manager->id]);
+
+    $this->actingAs($manager)
         ->get(route($route))
         ->assertOk()
         ->assertInertia(fn ($page) => $page->component($component));
