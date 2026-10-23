@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CelebrationController;
+use App\Http\Controllers\LeadershipController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\RecognitionController;
 use App\Http\Controllers\RecognitionFeedController;
@@ -20,7 +21,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('pessoas/{person}', [PersonController::class, 'show'])->name('people.show');
     Route::get('gatilhos', [TriggerController::class, 'index'])->name('triggers.index');
     Route::post('gatilhos/pessoas/{person}/adiar', [TriggerController::class, 'defer'])->name('triggers.defer');
-    Route::inertia('lideranca', 'leadership/index')->name('leadership.index');
+    Route::get('lideranca', [LeadershipController::class, 'index'])->name('leadership.index');
 });
 
 require __DIR__.'/settings.php';
