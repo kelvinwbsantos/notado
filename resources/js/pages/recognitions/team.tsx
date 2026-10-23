@@ -1,9 +1,25 @@
 import { Head } from '@inertiajs/react';
+import { Hero } from '@/components/hero';
 import { PageContainer } from '@/components/page-container';
 import { PageHeading } from '@/components/page-heading';
+import { RecognitionFeed } from '@/components/recognition-feed';
+import { RecognizeButton } from '@/components/recognize-button';
 import { team } from '@/routes/recognitions';
+import type { FeedFilters, Recognition, ScrollData } from '@/types';
 
-export default function Team() {
+type Props = {
+    recognitions: ScrollData<Recognition>;
+    filters: FeedFilters;
+    teamName: string | null;
+    values: string[];
+};
+
+export default function Team({
+    recognitions,
+    filters,
+    teamName,
+    values,
+}: Props) {
     return (
         <>
             <Head title="Minha equipe" />
@@ -11,6 +27,20 @@ export default function Team() {
                 <PageHeading
                     title="Pequenas atitudes. Grande impacto."
                     description="Um espaço para valorizar quem constrói com você, todos os dias."
+                >
+                    <RecognizeButton />
+                </PageHeading>
+                <Hero
+                    label={teamName ? `Equipe de ${teamName}` : 'Sua equipe'}
+                    title="Seu reconhecimento pode mudar o dia de alguém."
+                >
+                    Não precisa esperar uma grande entrega. O cuidado, a
+                    iniciativa e a parceria também merecem ser notados.
+                </Hero>
+                <RecognitionFeed
+                    recognitions={recognitions}
+                    filters={filters}
+                    values={values}
                 />
             </PageContainer>
         </>
