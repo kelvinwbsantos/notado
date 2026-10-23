@@ -73,7 +73,11 @@ export function QueueDialog({
                                         Adiado
                                     </span>
                                 ) : (
-                                    <PriorityBadge>
+                                    <PriorityBadge
+                                        occasion={
+                                            entry.triggers[0].date_sensitive
+                                        }
+                                    >
                                         {entry.triggers[0].tag}
                                     </PriorityBadge>
                                 )}

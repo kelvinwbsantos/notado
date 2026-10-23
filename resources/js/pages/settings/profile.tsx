@@ -15,6 +15,17 @@ type PageProps = {
     auth: Auth;
 };
 
+/** "10-25" (stored) → "25/10" (typed). */
+function birthdayInput(value: unknown): string {
+    if (typeof value !== 'string') {
+        return '';
+    }
+
+    const [month, day] = value.split('-');
+
+    return `${day}/${month}`;
+}
+
 export default function Profile({
     mustVerifyEmail,
     status,
@@ -82,6 +93,42 @@ export default function Profile({
                                 <InputError
                                     className="mt-2"
                                     message={errors.email}
+                                />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="birthday">
+                                    Aniversário{' '}
+                                    <span className="font-normal text-muted-foreground">
+                                        (opcional)
+                                    </span>
+                                </Label>
+
+                                <Input
+                                    id="birthday"
+                                    name="birthday"
+                                    className="mt-1 block w-32"
+                                    inputMode="numeric"
+                                    placeholder="DD/MM"
+                                    maxLength={5}
+                                    defaultValue={birthdayInput(
+                                        auth.user.birthday,
+                                    )}
+                                    aria-describedby="birthday-hint"
+                                />
+
+                                <p
+                                    id="birthday-hint"
+                                    className="text-sm text-muted-foreground"
+                                >
+                                    Só dia e mês, sem o ano. Usado apenas para
+                                    lembrar seu gestor de celebrar a data; não
+                                    aparece no seu perfil.
+                                </p>
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.birthday}
                                 />
                             </div>
 

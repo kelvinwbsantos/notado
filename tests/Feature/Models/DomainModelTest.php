@@ -96,6 +96,8 @@ test('the demo seeder builds the prototype scenario', function () {
         ->and($marina->managedTeam->members)->toHaveCount(12)
         ->and(CultureValue::count())->toBe(4)
         ->and(Recognition::doesntHave('values')->count())->toBe(0)
-        ->and(RecognitionTrigger::pending()->count())->toBe(6)
+        ->and(RecognitionTrigger::pending()->contributionBased()->count())->toBe(6)
+        ->and(User::where('name', 'Lucas Almeida')->first()->recognitionTriggers()->where('rule', TriggerRule::Birthday)->exists())->toBeTrue()
+        ->and(User::where('name', 'Beatriz Nunes')->first()->recognitionTriggers()->where('rule', TriggerRule::WorkAnniversary)->exists())->toBeTrue()
         ->and(User::where('name', 'Ana Lima')->first()->recognitionTriggers->first()->contributions)->toHaveCount(2);
 });

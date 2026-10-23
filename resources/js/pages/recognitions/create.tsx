@@ -2,7 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import { Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { ContributionEvidence } from '@/components/contribution-evidence';
+import { TriggerEvidence } from '@/components/trigger-evidence';
 import InputError from '@/components/input-error';
 import { PageContainer } from '@/components/page-container';
 import { PageHeading } from '@/components/page-heading';
@@ -169,10 +169,7 @@ export default function Create({
                             </div>
 
                             {activeTrigger ? (
-                                <ContributionEvidence
-                                    contributions={activeTrigger.contributions}
-                                    reason={activeTrigger.reason}
-                                />
+                                <TriggerEvidence trigger={activeTrigger} />
                             ) : (
                                 <p className="-mt-2 text-sm text-muted-foreground">
                                     Escolha uma contribuição concreta. A

@@ -1,8 +1,8 @@
 import { Link, router } from '@inertiajs/react';
-import { ContributionEvidence } from '@/components/contribution-evidence';
 import { PersonAvatar } from '@/components/person-avatar';
 import { PersonLink } from '@/components/person-link';
 import { PriorityBadge } from '@/components/priority-badge';
+import { TriggerEvidence } from '@/components/trigger-evidence';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -62,7 +62,9 @@ export function TriggerDialog({
                         </div>
 
                         <div>
-                            <PriorityBadge>{primary.tag}</PriorityBadge>
+                            <PriorityBadge occasion={primary.date_sensitive}>
+                                {primary.tag}
+                            </PriorityBadge>
                             <h3 className="mt-4 text-lg font-bold">
                                 Por que considerar este reconhecimento?
                             </h3>
@@ -72,10 +74,9 @@ export function TriggerDialog({
                         </div>
 
                         {entry.triggers.map((trigger) => (
-                            <ContributionEvidence
+                            <TriggerEvidence
                                 key={trigger.id}
-                                contributions={trigger.contributions}
-                                reason={trigger.reason}
+                                trigger={trigger}
                             />
                         ))}
 

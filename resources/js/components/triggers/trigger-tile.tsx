@@ -33,7 +33,9 @@ export function TriggerTile({
                 {[person.job_title, teamName].filter(Boolean).join(' · ')}
             </div>
             <div className="mt-3">
-                <PriorityBadge>{primary.tag}</PriorityBadge>
+                <PriorityBadge occasion={primary.date_sensitive}>
+                    {primary.tag}
+                </PriorityBadge>
             </div>
             <p className="my-4 min-h-14 text-sm leading-relaxed text-muted-foreground">
                 {primary.title}

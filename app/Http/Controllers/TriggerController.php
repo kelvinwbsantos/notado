@@ -46,7 +46,7 @@ class TriggerController extends Controller
         $manager = $request->user();
         abort_unless($manager->manages($person), 403);
 
-        $person->recognitionTriggers()->pending()->update(['deferred_at' => now()]);
+        $person->recognitionTriggers()->active()->update(['deferred_at' => now()]);
 
         Inertia::flash('toast', ['type' => 'info', 'message' => "{$person->name} foi para o fim da fila."]);
 
@@ -54,8 +54,9 @@ class TriggerController extends Controller
     }
 
     /**
-     * One entry per teammate with open opportunities. People never or least
-     * recently recognized come first; deferred people go last, oldest first.
+     * One entry per teammate with open opportunities. Upcoming occasions come
+     * first, then people never or least recently recognized; deferred people
+     * go last, oldest first.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -64,9 +65,9 @@ class TriggerController extends Controller
         $people = User::query()
             ->where('team_id', $team->id)
             ->whereKeyNot($manager->id)
-            ->whereHas('recognitionTriggers', fn ($query) => $query->pending())
+            ->whereHas('recognitionTriggers', fn ($query) => $query->active())
             ->with(['recognitionTriggers' => fn ($query) => $query
-                ->pending()
+                ->active()
                 ->with(['contributions.issue', 'contributions.confirmedBy'])
                 ->latest()])
             ->withMax('receivedRecognitions', 'created_at')
@@ -77,13 +78,18 @@ class TriggerController extends Controller
                 /** @var Collection<int, RecognitionTrigger> $triggers */
                 $triggers = $person->recognitionTriggers
                     ->each(fn (RecognitionTrigger $trigger) => $trigger->setRelation('user', $person))
-                    ->sortBy(fn (RecognitionTrigger $trigger) => $trigger->rule === TriggerRule::UnrecognizedContribution ? 0 : 1)
+                    ->sortBy(fn (RecognitionTrigger $trigger) => [
+                        $trigger->isDateSensitive() ? 0 : ($trigger->rule === TriggerRule::UnrecognizedContribution ? 1 : 2),
+                        $trigger->due_on?->toDateString() ?? '',
+                    ])
                     ->values();
                 $deferredAt = $triggers->max('deferred_at');
+                $occasion = $triggers->first(fn (RecognitionTrigger $trigger) => $trigger->isDateSensitive());
 
                 return [
                     'person' => PersonResource::make($person)->resolve(),
                     'days_without_recognition' => $person->daysWithoutRecognition(),
+                    'occasion_on' => $occasion?->due_on?->toDateString(),
                     'deferred' => $deferredAt !== null,
                     'deferred_at' => $deferredAt?->toIso8601String(),
                     'triggers' => TriggerResource::collection($triggers)->resolve(),
@@ -96,6 +102,15 @@ class TriggerController extends Controller
 
                 if ($a['deferred']) {
                     return $a['deferred_at'] <=> $b['deferred_at'];
+                }
+
+                // Birthdays and work anniversaries come first, nearest date first.
+                if (($a['occasion_on'] === null) !== ($b['occasion_on'] === null)) {
+                    return $a['occasion_on'] === null ? 1 : -1;
+                }
+
+                if ($a['occasion_on'] !== null) {
+                    return $a['occasion_on'] <=> $b['occasion_on'];
                 }
 
                 // Never recognized (null) ranks above any number of days.

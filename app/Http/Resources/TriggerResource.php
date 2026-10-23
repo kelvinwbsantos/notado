@@ -16,16 +16,18 @@ class TriggerResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $days = $this->user->daysWithoutRecognition();
-
         return [
             'id' => $this->id,
-            'kind' => $this->kind->value,
+            'kind' => $this->kind?->value,
+            'rule' => $this->rule->value,
             'title' => $this->title,
             'summary' => $this->summary,
-            'tag' => $this->rule->tag($days),
+            'tag' => $this->resource->tag(),
             'reason' => $this->rule->reason(),
-            'days_without_recognition' => $days,
+            'date_sensitive' => $this->isDateSensitive(),
+            'due_on' => $this->due_on?->toDateString(),
+            'days_until' => $this->due_on ? $this->daysUntil() : null,
+            'days_without_recognition' => $this->user->daysWithoutRecognition(),
             'person' => PersonResource::make($this->user),
             'contributions' => ContributionResource::collection($this->contributions),
         ];

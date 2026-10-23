@@ -96,4 +96,50 @@ class ProfileUpdateTest extends TestCase
 
         $this->assertNotNull($user->fresh());
     }
+
+    public function test_birthday_is_stored_as_day_and_month_only()
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->patch(route('profile.update'), [
+                'name' => $user->name,
+                'email' => $user->email,
+                'birthday' => '5/3',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('03-05', $user->refresh()->birthday);
+
+        $this->actingAs($user)->patch(route('profile.update'), [
+            'name' => $user->name,
+            'email' => $user->email,
+            'birthday' => '',
+        ]);
+
+        $this->assertNull($user->refresh()->birthday);
+    }
+
+    public function test_birthday_must_be_a_real_day()
+    {
+        $user = User::factory()->create();
+
+        foreach (['31/02', '29/2/1990', 'amanhã'] as $birthday) {
+            $this->actingAs($user)
+                ->patch(route('profile.update'), [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'birthday' => $birthday,
+                ])
+                ->assertSessionHasErrors('birthday');
+        }
+
+        $this->actingAs($user)
+            ->patch(route('profile.update'), [
+                'name' => $user->name,
+                'email' => $user->email,
+                'birthday' => '29/02',
+            ])
+            ->assertSessionHasNoErrors();
+    }
 }

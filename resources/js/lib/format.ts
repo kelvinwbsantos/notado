@@ -47,3 +47,14 @@ export function days(value: number | null): string {
 export function percent(part: number, total: number): string {
     return total === 0 ? '—' : `${Math.round((part / total) * 100)}%`;
 }
+
+/** "2026-10-25" → "sábado, 25 de outubro", read as a local calendar date. */
+export function longDate(isoDate: string): string {
+    const [year, month, day] = isoDate.split('-').map(Number);
+
+    return new Date(year, month - 1, day).toLocaleDateString('pt-BR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+    });
+}

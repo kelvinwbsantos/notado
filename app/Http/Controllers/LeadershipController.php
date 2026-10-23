@@ -48,7 +48,7 @@ class LeadershipController extends Controller
     private function watchlist(Collection $teams, RecognitionMetrics $metrics): array
     {
         $people = User::query()
-            ->with(['team', 'recognitionTriggers' => fn ($query) => $query->pending()->latest()])
+            ->with(['team', 'recognitionTriggers' => fn ($query) => $query->active()->contributionBased()->latest()])
             ->whereIn('team_id', $teams->pluck('id'))
             ->whereDoesntHave('receivedRecognitions', fn ($query) => $query->where('created_at', '>=', $metrics->from))
             ->withMax('receivedRecognitions', 'created_at')

@@ -43,13 +43,26 @@ export type Contribution = {
     issue: { key: string; summary: string; url: string | null } | null;
 };
 
+export type TriggerRule =
+    | 'unrecognized_contribution'
+    | 'first_delivery'
+    | 'confirmed_help'
+    | 'test_contribution'
+    | 'review'
+    | 'birthday'
+    | 'work_anniversary';
+
 export type Trigger = {
     id: number;
-    kind: ContributionKind;
+    kind: ContributionKind | null;
+    rule: TriggerRule;
     title: string;
     summary: string;
     tag: string;
     reason: string;
+    date_sensitive: boolean;
+    due_on: string | null;
+    days_until: number | null;
     days_without_recognition: number | null;
     person: Person;
     contributions: Contribution[];
@@ -68,6 +81,7 @@ export type Option<T extends string = string> = {
 export type QueueEntry = {
     person: Person;
     days_without_recognition: number | null;
+    occasion_on: string | null;
     deferred: boolean;
     deferred_at: string | null;
     triggers: Trigger[];

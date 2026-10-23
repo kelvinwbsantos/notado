@@ -12,6 +12,7 @@ use App\Models\Recognition;
 use App\Models\RecognitionTrigger;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\OccasionTriggers;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 
@@ -83,8 +84,16 @@ class DemoSeeder extends Seeder
 
         $this->productTriggers($product, $ana, $pedro, $julia, $lucas, $beatriz);
 
+        // Date-sensitive occasions: Lucas's birthday is coming up and
+        // Beatriz completes three years at the company today.
+        $lucas->update(['birthday' => now()->addDays(2)->format('m-d')]);
+        $beatriz->update(['hired_on' => now()->subYears(3)->toDateString()]);
+        $ana->update(['birthday' => now()->addMonths(4)->format('m-d')]);
+
         $this->teamActivity($operations, $operationsMembers, recognized: 15, messages: 41, peerShare: 0.22, latencyDays: 3, everyone: $everyone);
         $this->teamActivity($experience, $experienceOthers->prepend($rafael), recognized: 40, messages: 75, peerShare: 0.52, latencyDays: 1, everyone: $everyone);
+
+        app(OccasionTriggers::class)->generate(now());
     }
 
     private function person(Team $team, string $name, string $jobTitle, ?string $email = null, ?string $avatar = null): User

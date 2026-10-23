@@ -105,9 +105,9 @@ export default function Triggers({
                             ))}
                         </div>
                         <p className="mt-2 rounded-xl border border-dashed border-brand-ink/40 bg-cream/50 px-5 py-4 text-sm leading-relaxed">
-                            Ao escolher <b>“Agora não”</b>, a pessoa vai para o
-                            fim da fila. As contribuições continuam disponíveis
-                            para você revisar depois.
+                            Aniversários e tempo de empresa aparecem primeiro
+                            enquanto a data está próxima. Ao escolher{' '}
+                            <b>“Agora não”</b>, a pessoa vai para o fim da fila.
                         </p>
                     </>
                 )}

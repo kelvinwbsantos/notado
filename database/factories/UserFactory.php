@@ -28,6 +28,7 @@ class UserFactory extends Factory
             'name' => fake()->firstName().' '.fake()->lastName(),
             'email' => fake()->unique()->safeEmail(),
             'job_title' => fake()->jobTitle(),
+            'hired_on' => fake()->dateTimeBetween('-6 years', '-2 months')->format('Y-m-d'),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
@@ -35,6 +36,14 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ];
+    }
+
+    /**
+     * Indicate that the person shared their birthday ("MM-DD").
+     */
+    public function birthday(string $monthDay): static
+    {
+        return $this->state(fn (array $attributes) => ['birthday' => $monthDay]);
     }
 
     /**
