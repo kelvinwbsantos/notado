@@ -1,4 +1,6 @@
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { Badge } from '@/components/ui/badge';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
@@ -8,10 +10,19 @@ export function AppSidebarHeader({
     breadcrumbs?: BreadcrumbItemType[];
 }) {
     return (
-        <header className="flex h-16 shrink-0 items-center gap-2 border-b border-sidebar-border/50 px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:px-4">
-            <div className="flex items-center gap-2">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b bg-card px-4 md:h-20 md:px-10">
+            <div className="flex min-w-0 items-center gap-2">
                 <SidebarTrigger className="-ml-1" />
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
+            </div>
+            <div className="flex items-center gap-3">
+                <ThemeToggle />
+                <Badge
+                    variant="outline"
+                    className="hidden rounded-full px-3 py-1.5 font-normal lg:inline-flex"
+                >
+                    Acme · Espaço de trabalho
+                </Badge>
             </div>
         </header>
     );
