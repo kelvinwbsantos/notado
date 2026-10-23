@@ -153,12 +153,13 @@ class Recognition extends Model
         }
 
         $like = '%'.$term.'%';
+        $nameLike = '%'.User::normalizeForSearch($term).'%';
 
         $query->where(fn (Builder $query) => $query
             ->where('message', 'like', $like)
             ->orWhere('title', 'like', $like)
-            ->orWhereRelation('sender', 'name', 'like', $like)
-            ->orWhereRelation('recipient', 'name', 'like', $like));
+            ->orWhereRelation('sender', 'search_name', 'like', $nameLike)
+            ->orWhereRelation('recipient', 'search_name', 'like', $nameLike));
     }
 
     /**

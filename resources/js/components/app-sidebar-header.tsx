@@ -1,4 +1,5 @@
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { PeopleSearch } from '@/components/people-search';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Badge } from '@/components/ui/badge';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -13,9 +14,11 @@ export function AppSidebarHeader({
         <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b bg-card px-4 md:h-20 md:px-10">
             <div className="flex min-w-0 items-center gap-2">
                 <SidebarTrigger className="-ml-1" />
-                <Breadcrumbs breadcrumbs={breadcrumbs} />
+                <div className="hidden min-w-0 md:block">
+                    <Breadcrumbs breadcrumbs={breadcrumbs} />
+                </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 md:gap-3">
                 <ThemeToggle />
                 <Badge
                     variant="outline"
@@ -23,6 +26,7 @@ export function AppSidebarHeader({
                 >
                     Acme · Espaço de trabalho
                 </Badge>
+                <PeopleSearch />
             </div>
         </header>
     );

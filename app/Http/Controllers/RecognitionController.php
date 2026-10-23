@@ -85,6 +85,11 @@ class RecognitionController extends Controller
                 : '✦ Reconhecimento publicado no ambiente escolhido.',
         ]);
 
-        return to_route($visibility === Visibility::Company ? 'recognitions.company' : 'recognitions.team');
+        return match ($visibility) {
+            Visibility::Team => to_route('recognitions.team'),
+            Visibility::Company => to_route('recognitions.company'),
+            Visibility::Profile => to_route('people.show', $request->integer('recipient_id')),
+            Visibility::Private => to_route('people.show', ['person' => $request->integer('recipient_id'), 'tab' => 'private']),
+        };
     }
 }

@@ -86,6 +86,16 @@ test('company recognitions redirect to the company feed', function () {
         ->assertRedirect(route('recognitions.company'));
 });
 
+test('private and profile recognitions redirect to the person\'s profile', function () {
+    $this->actingAs($this->manager)
+        ->post(route('recognitions.store'), validRecognition(['visibility' => 'private']))
+        ->assertRedirect(route('people.show', ['person' => $this->member->id, 'tab' => 'private']));
+
+    $this->actingAs($this->manager)
+        ->post(route('recognitions.store'), validRecognition(['visibility' => 'profile']))
+        ->assertRedirect(route('people.show', $this->member->id));
+});
+
 test('recognitions are validated', function (array $overrides, string $field) {
     $this->actingAs($this->manager)
         ->post(route('recognitions.store'), validRecognition($overrides))

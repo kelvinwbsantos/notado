@@ -1,5 +1,6 @@
 import { CelebrateButton } from '@/components/celebrate-button';
 import { PersonAvatar } from '@/components/person-avatar';
+import { PersonLink } from '@/components/person-link';
 import { Card } from '@/components/ui/card';
 import { ValueBadge } from '@/components/value-badge';
 import { VisibilityLabel } from '@/components/visibility-label';
@@ -12,14 +13,28 @@ export function RecognitionCard({ recognition }: { recognition: Recognition }) {
     return (
         <Card className="gap-0 p-5 md:p-6">
             <div className="flex items-center gap-3">
-                <PersonAvatar person={sender} />
+                <PersonLink
+                    personId={sender.id}
+                    label={`Abrir perfil de ${sender.name}`}
+                    className="rounded-full"
+                >
+                    <PersonAvatar person={sender} />
+                </PersonLink>
                 <div className="min-w-0">
-                    <strong className="text-sm">{sender.name}</strong>
+                    <PersonLink
+                        personId={sender.id}
+                        className="text-sm font-bold"
+                    >
+                        {sender.name}
+                    </PersonLink>
                     <div className="text-xs text-muted-foreground">
                         reconheceu{' '}
-                        <strong className="text-foreground">
+                        <PersonLink
+                            personId={recipient.id}
+                            className="font-bold text-foreground"
+                        >
                             {recipient.name}
-                        </strong>
+                        </PersonLink>
                     </div>
                 </div>
                 <time
