@@ -8,11 +8,11 @@ Tempo estimado: 15 minutos. Você precisa de acesso de administrador no Notado e
 
 O Notado só olha issues **concluídas** (categoria de status "Done") dos projetos ligados às equipes e registra:
 
-| Contribuição | Quem recebe |
-|---|---|
-| Entrega | O responsável (assignee) pela issue quando ela foi concluída |
-| Revisão | Quem tirou a issue de um status que a equipe marcou como **Revisão** |
-| Teste | Quem tirou a issue de um status que a equipe marcou como **Teste** |
+| Contribuição | Quem recebe                                                          |
+| ------------ | -------------------------------------------------------------------- |
+| Entrega      | O responsável (assignee) pela issue quando ela foi concluída         |
+| Revisão      | Quem tirou a issue de um status que a equipe marcou como **Revisão** |
+| Teste        | Quem tirou a issue de um status que a equipe marcou como **Teste**   |
 
 Cada time nomeia os status de um jeito ("Code Review", "Em revisão", "QA", "Homologação"…). Por isso o mapeamento é feito por equipe, na tela do Notado. O Notado sugere a marcação pelos nomes, e o administrador confirma.
 
@@ -82,9 +82,9 @@ O Notado relê as issues concluídas **a cada 10 minutos** pelo agendador do Lar
 - **Desenvolvimento:** deixe `php artisan schedule:work` rodando.
 - **Produção:** configure o cron padrão do Laravel:
 
-  ```cron
-  * * * * * cd /caminho/do/notado && php artisan schedule:run >> /dev/null 2>&1
-  ```
+    ```cron
+    * * * * * cd /caminho/do/notado && php artisan schedule:run >> /dev/null 2>&1
+    ```
 
 Esse modo não precisa de URL pública e funciona até em `localhost`.
 
@@ -94,18 +94,18 @@ Só vale a pena com o Notado publicado numa URL acessível pela internet. Com o 
 
 1. Gere um segredo e coloque no `.env`:
 
-   ```bash
-   php -r "echo bin2hex(random_bytes(24)), PHP_EOL;"
-   ```
+    ```bash
+    php -r "echo bin2hex(random_bytes(24)), PHP_EOL;"
+    ```
 
-   ```dotenv
-   JIRA_WEBHOOK_SECRET=o-valor-gerado
-   ```
+    ```dotenv
+    JIRA_WEBHOOK_SECRET=o-valor-gerado
+    ```
 
 2. No Jira, como administrador do site: **Configurações › Sistema › WebHooks › Criar um WebHook**.
-   - **URL:** `https://seu-notado.com/webhooks/jira/o-valor-gerado`
-   - **Eventos:** *Issue › atualizada*
-   - **JQL (opcional):** `project in (PROD, OPS)` para limitar aos projetos das equipes
+    - **URL:** `https://seu-notado.com/webhooks/jira/o-valor-gerado`
+    - **Eventos:** _Issue › atualizada_
+    - **JQL (opcional):** `project in (PROD, OPS)` para limitar aos projetos das equipes
 3. Mantenha um worker da fila rodando: `php artisan queue:work`.
 
 O webhook não confia no conteúdo que recebe. Ele só avisa o Notado para reler aquela issue pela API, então uma chamada forjada causa no máximo uma leitura extra. Webhooks criados pela interface do Jira não são assinados: quem protege é o segredo na URL. Se o Jira enviar o cabeçalho `X-Hub-Signature`, o Notado também confere a assinatura.
@@ -114,11 +114,11 @@ Para testar o webhook em `localhost`, use um túnel como `cloudflared tunnel` ou
 
 ## Problemas comuns
 
-| Mensagem | O que fazer |
-|---|---|
-| O Jira ainda não está configurado | Preencha as três variáveis do passo 2 e rode `php artisan config:clear`. |
-| O Jira recusou as credenciais | O e-mail precisa ser o da conta que criou o token. Verifique se o token não expirou. |
-| Recurso não encontrado no Jira | A chave do projeto está errada, ou a conta do token não tem acesso ao projeto. |
-| Não foi possível conectar | Confira o `JIRA_URL` (com `https://` e sem barra no final). |
-| Ninguém recebe revisão ou teste | Salve o mapeamento de status e confira se as pessoas estão vinculadas. |
+| Mensagem                             | O que fazer                                                                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| O Jira ainda não está configurado    | Preencha as três variáveis do passo 2 e rode `php artisan config:clear`.                                                        |
+| O Jira recusou as credenciais        | O e-mail precisa ser o da conta que criou o token. Verifique se o token não expirou.                                            |
+| Recurso não encontrado no Jira       | A chave do projeto está errada, ou a conta do token não tem acesso ao projeto.                                                  |
+| Não foi possível conectar            | Confira o `JIRA_URL` (com `https://` e sem barra no final).                                                                     |
+| Ninguém recebe revisão ou teste      | Salve o mapeamento de status e confira se as pessoas estão vinculadas.                                                          |
 | Contribuições de alguém não aparecem | A pessoa precisa estar vinculada **antes** da sincronização. Depois de vincular, rode `php artisan notado:jira-sync --days=30`. |
