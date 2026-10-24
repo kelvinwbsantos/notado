@@ -12,7 +12,8 @@ use App\Models\Team;
 class StatusRoles
 {
     private const KEYWORDS = [
-        'review' => ['revis', 'review', 'aprova', 'approv', 'code review', 'pull request', ' pr'],
+        // Jira's Portuguese templates translate "In Review" as "Em análise".
+        'review' => ['revis', 'review', 'análise', 'analise', 'aprova', 'approv', 'pull request', ' pr'],
         'test' => ['test', 'teste', 'qa', 'homolog', 'valida', 'verif', 'quality', 'qualidade', 'uat'],
     ];
 

@@ -88,6 +88,8 @@ test('status roles are guessed from common names', function (string $status, ?st
 })->with([
     ['Code Review', 'review'],
     ['Em revisão', 'review'],
+    ['Em análise', 'review'],
+    ['In Review', 'review'],
     ['Aguardando aprovação', 'review'],
     ['QA', 'test'],
     ['Em teste', 'test'],
