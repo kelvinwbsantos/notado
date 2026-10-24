@@ -37,6 +37,10 @@ return [
 
     'jira' => [
         'url' => env('JIRA_URL'),
+        'email' => env('JIRA_EMAIL'),
+        'token' => env('JIRA_API_TOKEN'),
+        // Optional: secret segment of the webhook URL, see docs/jira-cloud.md.
+        'webhook_secret' => env('JIRA_WEBHOOK_SECRET'),
     ],
 
 ];

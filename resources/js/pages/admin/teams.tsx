@@ -1,4 +1,4 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
@@ -31,6 +31,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { show as jira } from '@/routes/admin/jira';
 import { index, store, update } from '@/routes/admin/teams';
 
 type AdminTeam = {
@@ -248,7 +249,18 @@ export default function AdminTeams({ teams }: { teams: AdminTeam[] }) {
                                         <TableCell>
                                             {team.members_count}
                                         </TableCell>
-                                        <TableCell className="text-right">
+                                        <TableCell className="space-x-2 text-right">
+                                            {team.jira_project_key && (
+                                                <Button
+                                                    asChild
+                                                    variant="outline"
+                                                    size="sm"
+                                                >
+                                                    <Link href={jira(team.id)}>
+                                                        Jira
+                                                    </Link>
+                                                </Button>
+                                            )}
                                             <Button
                                                 variant="outline"
                                                 size="sm"

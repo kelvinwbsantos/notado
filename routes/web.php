@@ -29,6 +29,10 @@ Route::middleware(['auth', 'verified', 'can:administer'])->prefix('admin')->name
     Route::get('equipes', [Admin\TeamController::class, 'index'])->name('teams.index');
     Route::post('equipes', [Admin\TeamController::class, 'store'])->name('teams.store');
     Route::patch('equipes/{team}', [Admin\TeamController::class, 'update'])->name('teams.update');
+    Route::get('equipes/{team}/jira', [Admin\JiraController::class, 'show'])->name('jira.show');
+    Route::put('equipes/{team}/jira/status', [Admin\JiraController::class, 'updateStatuses'])->name('jira.statuses');
+    Route::post('equipes/{team}/jira/vincular', [Admin\JiraController::class, 'linkPeople'])->name('jira.link');
+    Route::patch('equipes/{team}/jira/pessoas/{person}', [Admin\JiraController::class, 'linkPerson'])->name('jira.person');
     Route::get('pessoas', [Admin\PersonController::class, 'index'])->name('people.index');
     Route::patch('pessoas/{person}', [Admin\PersonController::class, 'update'])->name('people.update');
 });
