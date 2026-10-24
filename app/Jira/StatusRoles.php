@@ -34,13 +34,15 @@ class StatusRoles
 
     /**
      * The confirmed role for a status, falling back to the suggestion
-     * until the admin saves the team's mapping.
+     * until the admin saves the team's mapping. The mapping is keyed by
+     * status id: the changelog keeps the name in the language used at the
+     * time ("In Review" vs "Em análise"), and statuses can be renamed.
      */
-    public static function for(Team $team, string $status): ?ContributionKind
+    public static function for(Team $team, ?string $statusId, string $statusName): ?ContributionKind
     {
         $role = $team->jira_status_roles === null
-            ? self::suggest($status)
-            : ($team->jira_status_roles[$status] ?? null);
+            ? self::suggest($statusName)
+            : ($team->jira_status_roles[(string) $statusId] ?? null);
 
         return match ($role) {
             'review' => ContributionKind::Review,

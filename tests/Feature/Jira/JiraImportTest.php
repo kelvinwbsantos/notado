@@ -38,12 +38,20 @@ function jiraIssue(string $category = 'done', string $key = 'PROD-142'): array
     ];
 }
 
+const STATUS_IDS = ['Em andamento' => '3', 'Code Review' => '10001', 'In Review' => '10001', 'QA' => '10002', 'Concluído' => '10003'];
+
 function transition(string $author, string $from, string $to, string $at): array
 {
     return [
         'author' => ['accountId' => $author],
         'created' => $at,
-        'items' => [['field' => 'status', 'fromString' => $from, 'toString' => $to]],
+        'items' => [[
+            'field' => 'status',
+            'from' => STATUS_IDS[$from],
+            'fromString' => $from,
+            'to' => STATUS_IDS[$to],
+            'toString' => $to,
+        ]],
     ];
 }
 
@@ -100,11 +108,24 @@ test('issues still in progress are recorded without contributions', function () 
 
 test('the team\'s confirmed mapping replaces the keyword guess', function () {
     fakeChangelog();
-    $this->team->update(['jira_status_roles' => ['Code Review' => 'review']]);
+    $this->team->update(['jira_status_roles' => ['10001' => 'review']]);
 
     app(JiraIssueImporter::class)->import($this->team, jiraIssue());
 
     expect(Contribution::pluck('kind')->all())->toBe([ContributionKind::Delivery, ContributionKind::Review]);
+});
+
+test('the mapping follows the status id even when the changelog name differs', function () {
+    // The changelog keeps the name in the language of the time; the admin saw "Em análise".
+    Http::fake(['*/rest/api/3/issue/PROD-142/changelog*' => Http::response([
+        'isLast' => true,
+        'values' => [transition('acc-ana', 'In Review', 'Concluído', '2026-10-22T11:00:00.000-0300')],
+    ])]);
+    $this->team->update(['jira_status_roles' => ['10001' => 'review']]);
+
+    app(JiraIssueImporter::class)->import($this->team, jiraIssue());
+
+    expect(Contribution::where('kind', ContributionKind::Review)->sole()->user_id)->toBe($this->ana->id);
 });
 
 test('sync asks for recently finished issues of the team\'s project', function () {

@@ -61,7 +61,7 @@ class JiraIssueImporter
                 }
 
                 $left = (string) ($item['fromString'] ?? '');
-                $kind = StatusRoles::for($team, $left);
+                $kind = StatusRoles::for($team, isset($item['from']) ? (string) $item['from'] : null, $left);
 
                 if ($kind !== null) {
                     $verb = $kind === ContributionKind::Review ? 'Revisou' : 'Testou';

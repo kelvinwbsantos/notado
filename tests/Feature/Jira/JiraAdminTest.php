@@ -17,9 +17,9 @@ beforeEach(function () {
 
     Http::fake([
         '*/rest/api/3/project/PROD/statuses' => Http::response([['statuses' => [
-            ['name' => 'Em andamento', 'statusCategory' => ['key' => 'indeterminate']],
-            ['name' => 'Code Review', 'statusCategory' => ['key' => 'indeterminate']],
-            ['name' => 'QA', 'statusCategory' => ['key' => 'indeterminate']],
+            ['id' => '3', 'name' => 'Em andamento', 'statusCategory' => ['key' => 'indeterminate']],
+            ['id' => '10001', 'name' => 'Code Review', 'statusCategory' => ['key' => 'indeterminate']],
+            ['id' => '10002', 'name' => 'QA', 'statusCategory' => ['key' => 'indeterminate']],
         ]]]),
         '*/rest/api/3/user/assignable/search*' => Http::response([
             ['accountId' => 'acc-ana', 'displayName' => 'Ana Lima', 'emailAddress' => 'ANA@acme.com', 'accountType' => 'atlassian'],
@@ -38,9 +38,9 @@ test('the integration page shows the connection and suggested status roles', fun
             ->where('connection.error', null)
             ->where('team.mapping_saved', false)
             ->where('statuses', [
-                ['name' => 'Em andamento', 'category' => 'indeterminate', 'role' => null],
-                ['name' => 'Code Review', 'category' => 'indeterminate', 'role' => 'review'],
-                ['name' => 'QA', 'category' => 'indeterminate', 'role' => 'test'],
+                ['id' => '3', 'name' => 'Em andamento', 'category' => 'indeterminate', 'role' => null],
+                ['id' => '10001', 'name' => 'Code Review', 'category' => 'indeterminate', 'role' => 'review'],
+                ['id' => '10002', 'name' => 'QA', 'category' => 'indeterminate', 'role' => 'test'],
             ])
             ->has('jiraUsers', 2)
             ->has('members', 2));
@@ -59,17 +59,17 @@ test('the page explains what is missing when jira is not connected', function ()
 test('administrators confirm the status mapping', function () {
     $this->actingAs($this->admin)
         ->put(route('admin.jira.statuses', $this->team), ['roles' => [
-            'Em andamento' => null,
-            'Code Review' => 'review',
-            'QA' => 'test',
+            '3' => null,
+            '10001' => 'review',
+            '10002' => 'test',
         ]])
         ->assertSessionHasNoErrors();
 
-    expect($this->team->fresh()->jira_status_roles)->toBe(['Code Review' => 'review', 'QA' => 'test']);
+    expect($this->team->fresh()->jira_status_roles)->toBe(['10001' => 'review', '10002' => 'test']);
 
     $this->actingAs($this->admin)
-        ->put(route('admin.jira.statuses', $this->team), ['roles' => ['QA' => 'deploy']])
-        ->assertSessionHasErrors('roles.QA');
+        ->put(route('admin.jira.statuses', $this->team), ['roles' => ['10002' => 'deploy']])
+        ->assertSessionHasErrors('roles.10002');
 });
 
 test('people are linked by e-mail when jira shares it', function () {

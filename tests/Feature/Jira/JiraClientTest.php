@@ -58,12 +58,12 @@ test('search stops on a short page', function () {
 test('project statuses are deduplicated across issue types', function () {
     Http::fake(['api.atlassian.com/ex/jira/cloud-1/rest/api/3/project/PROD/statuses' => Http::response([
         ['name' => 'Story', 'statuses' => [
-            ['name' => 'Em andamento', 'statusCategory' => ['key' => 'indeterminate']],
-            ['name' => 'Code Review', 'statusCategory' => ['key' => 'indeterminate']],
+            ['id' => '3', 'name' => 'Em andamento', 'statusCategory' => ['key' => 'indeterminate']],
+            ['id' => '10001', 'name' => 'Code Review', 'statusCategory' => ['key' => 'indeterminate']],
         ]],
         ['name' => 'Bug', 'statuses' => [
-            ['name' => 'Code Review', 'statusCategory' => ['key' => 'indeterminate']],
-            ['name' => 'Concluído', 'statusCategory' => ['key' => 'done']],
+            ['id' => '10001', 'name' => 'Code Review', 'statusCategory' => ['key' => 'indeterminate']],
+            ['id' => '10002', 'name' => 'Concluído', 'statusCategory' => ['key' => 'done']],
         ]],
     ])]);
 

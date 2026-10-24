@@ -43,7 +43,12 @@ type Props = {
         account: string | null;
         error: string | null;
     };
-    statuses: { name: string; category: string; role: Role | null }[];
+    statuses: {
+        id: string;
+        name: string;
+        category: string;
+        role: Role | null;
+    }[];
     members: {
         id: number;
         name: string;
@@ -72,15 +77,15 @@ function StatusMapping({
 }: Pick<Props, 'team' | 'statuses'>) {
     const form = useForm<{ roles: Record<string, string> }>({
         roles: Object.fromEntries(
-            items.map((status) => [status.name, status.role ?? NONE]),
+            items.map((status) => [status.id, status.role ?? NONE]),
         ),
     });
 
     const save = () => {
         form.transform((data) => ({
             roles: Object.fromEntries(
-                Object.entries(data.roles).map(([name, role]) => [
-                    name,
+                Object.entries(data.roles).map(([id, role]) => [
+                    id,
                     role === NONE ? null : role,
                 ]),
             ),
@@ -117,7 +122,7 @@ function StatusMapping({
                 </TableHeader>
                 <TableBody>
                     {items.map((status) => (
-                        <TableRow key={status.name}>
+                        <TableRow key={status.id}>
                             <TableCell className="font-bold">
                                 {status.name}
                             </TableCell>
@@ -132,11 +137,11 @@ function StatusMapping({
                             </TableCell>
                             <TableCell>
                                 <Select
-                                    value={form.data.roles[status.name]}
+                                    value={form.data.roles[status.id]}
                                     onValueChange={(role) =>
                                         form.setData('roles', {
                                             ...form.data.roles,
-                                            [status.name]: role,
+                                            [status.id]: role,
                                         })
                                     }
                                     disabled={status.category === 'done'}

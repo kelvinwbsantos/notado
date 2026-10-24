@@ -46,7 +46,7 @@ class JiraClient
     /**
      * Distinct workflow statuses used by the project's issue types.
      *
-     * @return list<array{name: string, category: string}>
+     * @return list<array{id: string, name: string, category: string}>
      */
     public function projectStatuses(string $projectKey): array
     {
@@ -54,7 +54,8 @@ class JiraClient
 
         foreach ($this->get("/rest/api/3/project/{$projectKey}/statuses") as $issueType) {
             foreach ($issueType['statuses'] ?? [] as $status) {
-                $statuses[$status['name']] ??= [
+                $statuses[$status['id']] ??= [
+                    'id' => (string) $status['id'],
                     'name' => (string) $status['name'],
                     'category' => (string) ($status['statusCategory']['key'] ?? ''),
                 ];

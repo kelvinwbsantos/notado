@@ -60,7 +60,7 @@ class JiraController extends Controller
             ],
             'statuses' => array_map(fn (array $status) => [
                 ...$status,
-                'role' => StatusRoles::for($team, $status['name'])?->value,
+                'role' => StatusRoles::for($team, $status['id'], $status['name'])?->value,
             ], $statuses),
             'members' => $team->members()->orderBy('name')->get()->map(fn (User $member) => [
                 'id' => $member->id,
@@ -75,6 +75,7 @@ class JiraController extends Controller
 
     public function updateStatuses(Request $request, Team $team): RedirectResponse
     {
+        // Keyed by Jira status id.
         $data = $request->validate([
             'roles' => ['present', 'array'],
             'roles.*' => ['nullable', Rule::in(['review', 'test'])],
