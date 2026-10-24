@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Jira\JiraClient;
 use App\Jira\JiraException;
+use App\Jira\JiraSync;
 use App\Jira\JiraUserLinker;
 use App\Jira\StatusRoles;
+use App\Models\Contribution;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -47,7 +49,9 @@ class JiraController extends Controller
                 'jira_project_key' => $team->jira_project_key,
                 'mapping_saved' => $team->jira_status_roles !== null,
                 'synced_at' => $team->jira_synced_at?->toIso8601String(),
+                'contributions' => Contribution::whereRelation('issue', 'team_id', $team->id)->count(),
             ],
+            'webhookEnabled' => filled(config('services.jira.webhook_secret')),
             'connection' => [
                 'site' => $this->jira->siteUrl(),
                 'account' => $account,
@@ -96,6 +100,24 @@ class JiraController extends Controller
             $result['unlinked'] === 0 => "{$result['linked']} pessoa(s) vinculada(s) pelo e-mail.",
             default => "{$result['linked']} vinculada(s) pelo e-mail. {$result['unlinked']} sem e-mail visível no Jira: vincule manualmente.",
         }]);
+
+        return back();
+    }
+
+    public function sync(Team $team, JiraSync $sync): RedirectResponse
+    {
+        try {
+            $result = $sync->team($team);
+        } catch (JiraException $exception) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
+
+            return back();
+        }
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => "{$result['issues']} issue(s) concluída(s) lida(s), {$result['contributions']} contribuição(ões) nova(s).",
+        ]);
 
         return back();
     }

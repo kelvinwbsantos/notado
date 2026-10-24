@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\CelebrationController;
+use App\Http\Controllers\JiraWebhookController;
 use App\Http\Controllers\LeadershipController;
 use App\Http\Controllers\PersonController;
 use App\Http\Controllers\RecognitionController;
@@ -10,6 +11,10 @@ use App\Http\Controllers\TriggerController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/equipe')->name('home');
+
+Route::post('webhooks/jira/{secret}', JiraWebhookController::class)
+    ->middleware('throttle:120,1')
+    ->name('webhooks.jira');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('equipe', [RecognitionFeedController::class, 'team'])->name('recognitions.team');
@@ -33,6 +38,7 @@ Route::middleware(['auth', 'verified', 'can:administer'])->prefix('admin')->name
     Route::put('equipes/{team}/jira/status', [Admin\JiraController::class, 'updateStatuses'])->name('jira.statuses');
     Route::post('equipes/{team}/jira/vincular', [Admin\JiraController::class, 'linkPeople'])->name('jira.link');
     Route::patch('equipes/{team}/jira/pessoas/{person}', [Admin\JiraController::class, 'linkPerson'])->name('jira.person');
+    Route::post('equipes/{team}/jira/sincronizar', [Admin\JiraController::class, 'sync'])->name('jira.sync');
     Route::get('pessoas', [Admin\PersonController::class, 'index'])->name('people.index');
     Route::patch('pessoas/{person}', [Admin\PersonController::class, 'update'])->name('people.update');
 });

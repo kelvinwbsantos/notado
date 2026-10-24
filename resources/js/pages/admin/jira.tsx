@@ -1,5 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import { CircleAlert, CircleCheck } from 'lucide-react';
+import { CircleAlert, CircleCheck, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
 import { PageContainer } from '@/components/page-container';
 import { PageHeading } from '@/components/page-heading';
 import { PersonAvatar } from '@/components/person-avatar';
@@ -21,7 +22,8 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { link, person, statuses } from '@/routes/admin/jira';
+import { timeAgo } from '@/lib/format';
+import { link, person, statuses, sync } from '@/routes/admin/jira';
 import { index as teamsIndex } from '@/routes/admin/teams';
 
 type Role = 'review' | 'test';
@@ -33,7 +35,9 @@ type Props = {
         jira_project_key: string | null;
         mapping_saved: boolean;
         synced_at: string | null;
+        contributions: number;
     };
+    webhookEnabled: boolean;
     connection: {
         site: string | null;
         account: string | null;
@@ -284,8 +288,60 @@ function PeopleLinks({
     );
 }
 
+function SyncCard({
+    team,
+    webhookEnabled,
+}: Pick<Props, 'team' | 'webhookEnabled'>) {
+    const [syncing, setSyncing] = useState(false);
+
+    const syncNow = () =>
+        router.post(
+            sync.url(team.id),
+            {},
+            {
+                preserveScroll: true,
+                onStart: () => setSyncing(true),
+                onFinish: () => setSyncing(false),
+            },
+        );
+
+    return (
+        <Card className="gap-4 p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 className="text-lg font-bold">Importação</h2>
+                    <p className="text-sm text-muted-foreground">
+                        {team.synced_at
+                            ? `Última leitura ${timeAgo(team.synced_at).toLowerCase()}. `
+                            : 'Ainda não sincronizado: a primeira leitura busca os últimos 30 dias. '}
+                        {team.contributions} contribuição(ões) importada(s).
+                    </p>
+                </div>
+                <Button onClick={syncNow} disabled={syncing}>
+                    <RefreshCw
+                        className={syncing ? 'animate-spin' : undefined}
+                    />
+                    Sincronizar agora
+                </Button>
+            </div>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                <li>
+                    O Notado lê as issues concluídas a cada 10 minutos (requer o
+                    agendador do Laravel rodando).
+                </li>
+                <li>
+                    {webhookEnabled
+                        ? 'Webhook ativo: issues atualizadas são lidas em segundos (requer o worker da fila).'
+                        : 'Webhook desativado. Opcional: defina JIRA_WEBHOOK_SECRET para receber atualizações em segundos.'}
+                </li>
+            </ul>
+        </Card>
+    );
+}
+
 export default function AdminJira({
     team,
+    webhookEnabled,
     connection,
     statuses: items,
     members,
@@ -336,6 +392,9 @@ export default function AdminJira({
                         </Card>
                     )}
 
+                    {!connection.error && (
+                        <SyncCard team={team} webhookEnabled={webhookEnabled} />
+                    )}
                     {items.length > 0 && (
                         <StatusMapping team={team} statuses={items} />
                     )}
