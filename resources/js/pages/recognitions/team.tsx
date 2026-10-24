@@ -30,6 +30,17 @@ export default function Team({
                 >
                     <RecognizeButton />
                 </PageHeading>
+                {!teamName && (
+                    <p
+                        role="status"
+                        className="mb-6 rounded-xl border border-dashed border-brand-ink/40 bg-cream/50 px-5 py-4 text-sm leading-relaxed"
+                    >
+                        Você ainda não faz parte de uma equipe, por isso este
+                        mural está vazio. Peça a um administrador do Notado para
+                        incluir você. Enquanto isso, veja o que acontece em{' '}
+                        <b>Na empresa</b>.
+                    </p>
+                )}
                 <Hero
                     label={teamName ? `Equipe de ${teamName}` : 'Sua equipe'}
                     title="Seu reconhecimento pode mudar o dia de alguém."

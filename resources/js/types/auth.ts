@@ -15,6 +15,7 @@ export type Auth = {
     can: {
         manageTeam: boolean;
         viewLeadership: boolean;
+        administer: boolean;
     };
 };
 

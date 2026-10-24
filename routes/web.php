@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\CelebrationController;
 use App\Http\Controllers\LeadershipController;
 use App\Http\Controllers\PersonController;
@@ -22,6 +23,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('gatilhos', [TriggerController::class, 'index'])->name('triggers.index');
     Route::post('gatilhos/pessoas/{person}/adiar', [TriggerController::class, 'defer'])->name('triggers.defer');
     Route::get('lideranca', [LeadershipController::class, 'index'])->name('leadership.index');
+});
+
+Route::middleware(['auth', 'verified', 'can:administer'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('equipes', [Admin\TeamController::class, 'index'])->name('teams.index');
+    Route::post('equipes', [Admin\TeamController::class, 'store'])->name('teams.store');
+    Route::patch('equipes/{team}', [Admin\TeamController::class, 'update'])->name('teams.update');
+    Route::get('pessoas', [Admin\PersonController::class, 'index'])->name('people.index');
+    Route::patch('pessoas/{person}', [Admin\PersonController::class, 'update'])->name('people.update');
 });
 
 require __DIR__.'/settings.php';

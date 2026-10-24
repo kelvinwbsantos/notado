@@ -63,5 +63,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::define('manage-team', fn (User $user): bool => $user->managedTeam()->exists());
         Gate::define('view-leadership', fn (User $user): bool => $user->managedTeam()->exists());
+        Gate::define('administer', fn (User $user): bool => $user->is_admin);
     }
 }

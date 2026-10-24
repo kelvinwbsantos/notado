@@ -1,5 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Building2, ChartColumn, Sparkles, Users, Zap } from 'lucide-react';
+import {
+    Building2,
+    ChartColumn,
+    Contact,
+    Network,
+    Sparkles,
+    Users,
+    Zap,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -12,6 +20,8 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { index as adminPeople } from '@/routes/admin/people';
+import { index as adminTeams } from '@/routes/admin/teams';
 import { index as leadership } from '@/routes/leadership';
 import { company, create, team } from '@/routes/recognitions';
 import { index as triggers } from '@/routes/triggers';
@@ -35,6 +45,10 @@ export function AppSidebar() {
               ]
             : []),
         { title: 'Reconhecer alguém', href: create(), icon: Sparkles },
+    ];
+    const adminNavItems: NavItem[] = [
+        { title: 'Equipes', href: adminTeams(), icon: Network },
+        { title: 'Pessoas', href: adminPeople(), icon: Contact },
     ];
 
     return (
@@ -60,6 +74,9 @@ export function AppSidebar() {
 
             <SidebarContent className="pt-6">
                 <NavMain label="Seu espaço" items={mainNavItems} />
+                {can.administer && (
+                    <NavMain label="Administração" items={adminNavItems} />
+                )}
             </SidebarContent>
 
             <SidebarFooter className="border-t border-sidebar-border">

@@ -56,6 +56,7 @@ class DemoSeeder extends Seeder
         $beatriz = $this->person($product, 'Beatriz Nunes', 'Analista de Qualidade', avatar: 'photo-1517841905240-472988babdf9');
         $productOthers = User::factory(6)->create(['team_id' => $product->id]);
         $product->update(['manager_id' => $marina->id]);
+        $marina->forceFill(['is_admin' => true])->save();
 
         $rafael = $this->person($experience, 'Rafael Oliveira', 'Gestor de Experiência');
         $experienceOthers = User::factory(47)->create(['team_id' => $experience->id]);

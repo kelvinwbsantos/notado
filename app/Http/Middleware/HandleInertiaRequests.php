@@ -43,6 +43,7 @@ class HandleInertiaRequests extends Middleware
                 'can' => [
                     'manageTeam' => $request->user()?->can('manage-team') ?? false,
                     'viewLeadership' => $request->user()?->can('view-leadership') ?? false,
+                    'administer' => $request->user()?->can('administer') ?? false,
                 ],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
