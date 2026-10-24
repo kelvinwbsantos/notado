@@ -2,7 +2,17 @@
 
 Este guia liga o Notado a um site do Jira Cloud para que entregas, revisões e testes virem contribuições registradas, sem exigir nenhuma configuração especial no Jira. Ele funciona com qualquer fluxo de trabalho.
 
-Tempo estimado: 15 minutos. Você precisa de acesso de administrador no Notado e de uma conta Atlassian com acesso aos projetos que serão lidos.
+Tempo estimado: 20 minutos.
+
+## Quem faz o quê
+
+| Quem                                     | O que faz                                                                       | Quando                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------- |
+| **Fornecedor do Notado** (quem implanta) | Cria o app OAuth no console da Atlassian e coloca as credenciais no `.env`      | Uma vez por implantação (passos 1 e 2) |
+| **Admin do Jira da empresa cliente**     | Entra no Notado como administrador, clica em **Conectar com o Jira** e autoriza | Uma vez (passo 3)                      |
+| **Admin do Notado**                      | Liga equipes aos projetos, confirma os status e vincula as pessoas              | Por equipe (passos 4 a 6)              |
+
+O Notado lê o Jira **com as permissões de quem autorizou**: vê só os projetos que essa conta vê e nunca altera nada (os escopos são apenas de leitura). Por isso, o ideal é que a empresa autorize com uma conta dedicada à integração (ex.: `notado@empresa.com.br`) com permissão de **Navegar projetos** nos projetos das equipes. Assim, a integração não para se alguém sair da empresa.
 
 ## Como o Notado lê o Jira
 
@@ -23,31 +33,45 @@ Algumas regras:
 - Reimportar uma issue não duplica nada.
 - Ajuda entre colegas não existe no Jira e não é importada.
 
-## 1. Criar o token de API
+## 1. Criar o app OAuth (fornecedor)
 
-1. Entre em <https://id.atlassian.com/manage-profile/security/api-tokens> com a conta que o Notado vai usar. O ideal é uma conta de serviço com permissão de **Navegar projetos** nos projetos das equipes.
-2. Clique em **Criar token de API**, dê um nome (ex.: `Notado`) e escolha a validade.
-3. Copie o token. Ele não é mostrado de novo. Anote a data de expiração para renovar antes dela.
+1. Entre em <https://developer.atlassian.com/console/myapps/> e clique em **Create › OAuth 2.0 integration**. Dê o nome `Notado`.
+2. Em **Permissions**, adicione **Jira API** e, em **Configure**, marque só os escopos de leitura:
+    - `read:jira-work`: projetos, issues, status e histórico
+    - `read:jira-user`: pessoas do projeto, para o vínculo
+3. Em **Authorization › OAuth 2.0 (3LO)**, cadastre a **Callback URL**. A tela **Administração › Jira** do Notado mostra a URL exata, que segue o formato `https://seu-notado.com/admin/jira/callback`.
+    - Para desenvolvimento, crie um app separado com a callback `http://localhost:8000/admin/jira/callback`, assim as credenciais do cliente não ficam na sua máquina.
+4. Em **Distribution**, ative **Sharing** e preencha os dados pedidos (fornecedor e política de privacidade). Sem isso, só a sua própria conta consegue autorizar o app. Até a Atlassian revisar o app, quem autoriza vê um aviso de "app não aprovado", o que é normal para uma POC.
+5. Em **Settings**, copie o **Client ID** e o **Secret**.
 
-## 2. Configurar o `.env`
+## 2. Configurar o `.env` (fornecedor)
 
 ```dotenv
-JIRA_URL=https://suaempresa.atlassian.net
-JIRA_EMAIL=conta-do-token@suaempresa.com
-JIRA_API_TOKEN=cole-o-token-aqui
+JIRA_CLIENT_ID=cole-o-client-id
+JIRA_CLIENT_SECRET=cole-o-secret
 ```
 
 Depois rode `php artisan config:clear`.
 
-Não envie o `.env` para o git. Ele já está no `.gitignore`.
+Não envie o `.env` para o git (ele já está no `.gitignore`). Os tokens de acesso que o Notado recebe da Atlassian ficam no banco, criptografados com a `APP_KEY`: se a `APP_KEY` mudar, será preciso reconectar.
 
-## 3. Ligar a equipe ao projeto
+## 3. Conectar com o Jira (admin da empresa)
+
+1. No Notado, abra **Administração › Jira** e clique em **Conectar com o Jira**.
+2. Na tela da Atlassian, entre com a conta que vai autorizar, escolha o site do Jira da empresa e clique em **Aceitar**.
+3. De volta ao Notado, a tela mostra **Conectado a …** e a conta usada. Se a conta tiver acesso a mais de um site, escolha qual o Notado deve usar.
+
+O Notado renova o acesso sozinho. A autorização só precisa ser refeita se alguém a revogar, se a conta perder acesso ou se o Notado ficar mais de 90 dias sem sincronizar. Nesses casos a tela pede para reconectar.
+
+Para desconectar, use **Desconectar** no Notado. Para revogar também na Atlassian, a conta que autorizou remove o app em <https://id.atlassian.com/manage-profile/apps>.
+
+## 4. Ligar a equipe ao projeto
 
 1. No Notado, abra **Administração › Equipes**.
 2. Crie ou edite a equipe e preencha **Projeto no Jira** com a chave do projeto (o prefixo das issues, ex.: `PROD` em `PROD-142`).
-3. Clique em **Jira** na linha da equipe. A tela deve mostrar **Conectado ao Jira**. Se aparecer um erro, veja [Problemas comuns](#problemas-comuns).
+3. Clique em **Jira** na linha da equipe (ou em **Configurar**, na tela Administração › Jira). A tela deve mostrar **Conectado ao Jira**. Se aparecer um erro, veja [Problemas comuns](#problemas-comuns).
 
-## 4. Confirmar o que cada status significa
+## 5. Confirmar o que cada status significa
 
 Na mesma tela, em **O que cada status significa**:
 
@@ -56,7 +80,7 @@ Na mesma tela, em **O que cada status significa**:
 
 Enquanto o mapeamento não é salvo, o Notado usa a sugestão automática. Se o time renomear ou criar status no Jira, volte aqui e salve de novo.
 
-## 5. Vincular as pessoas
+## 6. Vincular as pessoas
 
 Em **Pessoas no Jira**:
 
@@ -65,7 +89,7 @@ Em **Pessoas no Jira**:
 
 Quem ainda não está em nenhuma equipe deve ser incluído antes, em **Administração › Pessoas**.
 
-## 6. Importar
+## 7. Importar
 
 Clique em **Sincronizar agora**. A primeira leitura busca os últimos 30 dias. Para reler outro período:
 
@@ -75,7 +99,7 @@ php artisan notado:jira-sync --days=90
 
 As contribuições aparecem no perfil de cada pessoa, em **Contribuições registradas**.
 
-## 7. Manter a importação rodando
+## 8. Manter a importação rodando
 
 O Notado relê as issues concluídas **a cada 10 minutos** pelo agendador do Laravel:
 
@@ -88,7 +112,7 @@ O Notado relê as issues concluídas **a cada 10 minutos** pelo agendador do Lar
 
 Esse modo não precisa de URL pública e funciona até em `localhost`.
 
-## 8. Webhook (opcional, para atualizações em segundos)
+## 9. Webhook (opcional, para atualizações em segundos)
 
 Só vale a pena com o Notado publicado numa URL acessível pela internet. Com o webhook, uma issue concluída aparece em segundos em vez de até 10 minutos.
 
@@ -114,11 +138,13 @@ Para testar o webhook em `localhost`, use um túnel como `cloudflared tunnel` ou
 
 ## Problemas comuns
 
-| Mensagem                             | O que fazer                                                                                                                     |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| O Jira ainda não está configurado    | Preencha as três variáveis do passo 2 e rode `php artisan config:clear`.                                                        |
-| O Jira recusou as credenciais        | O e-mail precisa ser o da conta que criou o token. Verifique se o token não expirou.                                            |
-| Recurso não encontrado no Jira       | A chave do projeto está errada, ou a conta do token não tem acesso ao projeto.                                                  |
-| Não foi possível conectar            | Confira o `JIRA_URL` (com `https://` e sem barra no final).                                                                     |
-| Ninguém recebe revisão ou teste      | Salve o mapeamento de status e confira se as pessoas estão vinculadas.                                                          |
-| Contribuições de alguém não aparecem | A pessoa precisa estar vinculada **antes** da sincronização. Depois de vincular, rode `php artisan notado:jira-sync --days=30`. |
+| Mensagem                                      | O que fazer                                                                                                                     |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Falta configurar o app do Jira                | Faça os passos 1 e 2 e rode `php artisan config:clear`.                                                                         |
+| A autorização expirou ou não começou por aqui | A tela da Atlassian ficou aberta tempo demais, ou o retorno veio de outra sessão. Clique em **Conectar** de novo.               |
+| A Atlassian recusou a autorização             | Confira o Client ID e o Secret. A Callback URL cadastrada no console precisa ser exatamente a mostrada pelo Notado.             |
+| Só a minha conta consegue autorizar           | Ative **Sharing** em **Distribution** no console da Atlassian (passo 1.4).                                                      |
+| A autorização do Jira expirou ou foi revogada | Clique em **Reconectar com o Jira** em Administração › Jira.                                                                    |
+| Recurso não encontrado no Jira                | A chave do projeto está errada, ou quem conectou não tem acesso ao projeto.                                                     |
+| Ninguém recebe revisão ou teste               | Salve o mapeamento de status e confira se as pessoas estão vinculadas.                                                          |
+| Contribuições de alguém não aparecem          | A pessoa precisa estar vinculada **antes** da sincronização. Depois de vincular, rode `php artisan notado:jira-sync --days=30`. |
