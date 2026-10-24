@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Jira\JiraClient;
+use App\Jira\JiraOAuth;
+use App\Models\JiraConnection;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -19,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(JiraClient::class, fn () => JiraClient::fromConfig());
+        $this->app->bind(JiraClient::class, fn ($app) => new JiraClient(JiraConnection::current(), $app->make(JiraOAuth::class)));
     }
 
     /**

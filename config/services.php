@@ -36,9 +36,9 @@ return [
     ],
 
     'jira' => [
-        'url' => env('JIRA_URL'),
-        'email' => env('JIRA_EMAIL'),
-        'token' => env('JIRA_API_TOKEN'),
+        // OAuth 2.0 app from developer.atlassian.com, see docs/jira-cloud.md.
+        'client_id' => env('JIRA_CLIENT_ID'),
+        'client_secret' => env('JIRA_CLIENT_SECRET'),
         // Optional: secret segment of the webhook URL, see docs/jira-cloud.md.
         'webhook_secret' => env('JIRA_WEBHOOK_SECRET'),
     ],

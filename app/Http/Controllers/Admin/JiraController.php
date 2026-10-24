@@ -9,6 +9,7 @@ use App\Jira\JiraSync;
 use App\Jira\JiraUserLinker;
 use App\Jira\StatusRoles;
 use App\Models\Contribution;
+use App\Models\JiraConnection;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -29,12 +30,12 @@ class JiraController extends Controller
         $jiraUsers = [];
 
         if (! $this->jira->isConfigured()) {
-            $error = 'O Jira ainda não está configurado. Preencha JIRA_URL, JIRA_EMAIL e JIRA_API_TOKEN no .env.';
+            $error = JiraConnection::current()->error ?? 'O Notado ainda não está conectado ao Jira. Conecte em Administração › Jira.';
         } elseif ($team->jira_project_key === null) {
             $error = 'Ligue a equipe a um projeto do Jira antes de configurar a integração.';
         } else {
             try {
-                $account = (string) ($this->jira->myself()['displayName'] ?? '');
+                $account = JiraConnection::current()?->account_name;
                 $statuses = $this->jira->projectStatuses($team->jira_project_key);
                 $jiraUsers = $this->jira->assignableUsers($team->jira_project_key);
             } catch (JiraException $exception) {

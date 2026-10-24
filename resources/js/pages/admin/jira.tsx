@@ -385,7 +385,7 @@ export default function AdminJira({
                             <div>
                                 <p className="font-bold">Conectado ao Jira</p>
                                 <p className="text-sm text-muted-foreground">
-                                    {connection.site} · conta{' '}
+                                    {connection.site} · lendo como{' '}
                                     {connection.account}
                                 </p>
                             </div>

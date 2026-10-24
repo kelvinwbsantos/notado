@@ -4,6 +4,7 @@ import {
     ChartColumn,
     Contact,
     Network,
+    Plug,
     Sparkles,
     Users,
     Zap,
@@ -20,6 +21,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { show as adminJira } from '@/routes/admin/jira-connection';
 import { index as adminPeople } from '@/routes/admin/people';
 import { index as adminTeams } from '@/routes/admin/teams';
 import { index as leadership } from '@/routes/leadership';
@@ -49,6 +51,7 @@ export function AppSidebar() {
     const adminNavItems: NavItem[] = [
         { title: 'Equipes', href: adminTeams(), icon: Network },
         { title: 'Pessoas', href: adminPeople(), icon: Contact },
+        { title: 'Jira', href: adminJira(), icon: Plug },
     ];
 
     return (

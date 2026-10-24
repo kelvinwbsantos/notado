@@ -14,12 +14,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 
 beforeEach(function () {
-    config(['services.jira' => [
-        'url' => 'https://acme.atlassian.net',
-        'email' => 'bot@acme.com',
-        'token' => 'token',
-        'webhook_secret' => 'webhook-secret',
-    ]]);
+    connectJira();
+    config(['services.jira.webhook_secret' => 'webhook-secret']);
 
     $this->team = Team::factory()->create(['name' => 'Produto', 'jira_project_key' => 'PROD']);
     $this->pedro = User::factory()->create(['team_id' => $this->team->id, 'jira_account_id' => 'acc-pedro']);

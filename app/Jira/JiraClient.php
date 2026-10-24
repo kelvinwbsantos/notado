@@ -2,6 +2,7 @@
 
 namespace App\Jira;
 
+use App\Models\JiraConnection;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
@@ -9,8 +10,8 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Thin client for the Jira Cloud REST API v3, authenticated with an
- * Atlassian account e-mail and API token.
+ * Thin client for the Jira Cloud REST API v3, acting through the
+ * installation's OAuth connection.
  */
 class JiraClient
 {
@@ -18,30 +19,18 @@ class JiraClient
     private const MAX_SEARCH_PAGES = 50;
 
     public function __construct(
-        private readonly ?string $url,
-        private readonly ?string $email,
-        private readonly ?string $token,
+        private readonly ?JiraConnection $connection,
+        private readonly JiraOAuth $oauth,
     ) {}
-
-    public static function fromConfig(): self
-    {
-        $config = config('services.jira');
-
-        return new self(
-            is_string($config['url'] ?? null) ? rtrim($config['url'], '/') : null,
-            is_string($config['email'] ?? null) ? $config['email'] : null,
-            is_string($config['token'] ?? null) ? $config['token'] : null,
-        );
-    }
 
     public function isConfigured(): bool
     {
-        return filled($this->url) && filled($this->email) && filled($this->token);
+        return $this->connection?->isReady() ?? false;
     }
 
     public function siteUrl(): ?string
     {
-        return $this->url;
+        return $this->connection?->site_url;
     }
 
     /**
@@ -197,28 +186,41 @@ class JiraClient
      */
     private function send(callable $call): array
     {
-        if (! $this->isConfigured()) {
-            throw new JiraException('O Jira ainda não está configurado. Preencha JIRA_URL, JIRA_EMAIL e JIRA_API_TOKEN.');
+        $connection = $this->connection;
+
+        if ($connection === null || $connection->cloud_id === null) {
+            throw new JiraException('O Notado ainda não está conectado ao Jira. Conecte em Administração › Jira.');
         }
 
-        $http = Http::baseUrl((string) $this->url)
-            ->withBasicAuth((string) $this->email, (string) $this->token)
-            ->acceptJson()
-            ->timeout(20)
-            ->retry(3, fn (int $attempt) => $attempt * 1000, fn ($exception) => $exception instanceof RequestException
-                && in_array($exception->response->status(), [429, 502, 503, 504], true), throw: false);
+        if ($connection->error !== null) {
+            throw new JiraException($connection->error);
+        }
+
+        $request = fn (string $token) => $call(
+            Http::baseUrl($connection->apiBaseUrl())
+                ->withToken($token)
+                ->acceptJson()
+                ->timeout(20)
+                ->retry(3, fn (int $attempt) => $attempt * 1000, fn ($exception) => $exception instanceof RequestException
+                    && in_array($exception->response->status(), [429, 502, 503, 504], true), throw: false),
+        );
 
         try {
-            $response = $call($http);
+            $response = $request($this->oauth->accessToken($connection));
+
+            // A token can be revoked before it expires: refresh once and retry.
+            if ($response->status() === 401) {
+                $response = $request($this->oauth->refreshToken($connection));
+            }
         } catch (ConnectionException) {
-            throw new JiraException("Não foi possível conectar a {$this->url}. Confira JIRA_URL.");
+            throw new JiraException('Não foi possível falar com o Jira. Tente de novo em instantes.');
         }
 
         return match (true) {
             $response->successful() => (array) $response->json(),
-            $response->status() === 401 => throw new JiraException('O Jira recusou as credenciais. Confira JIRA_EMAIL e JIRA_API_TOKEN.'),
-            $response->status() === 403 => throw new JiraException('A conta do token não tem permissão para esse recurso no Jira.'),
-            $response->status() === 404 => throw new JiraException('Recurso não encontrado no Jira. Confira a chave do projeto e se a conta do token tem acesso a ele.'),
+            $response->status() === 401 => throw new JiraException('O Jira recusou a autorização. Reconecte em Administração › Jira.'),
+            $response->status() === 403 => throw new JiraException('Quem conectou o Jira não tem permissão para esse recurso.'),
+            $response->status() === 404 => throw new JiraException('Recurso não encontrado no Jira. Confira a chave do projeto e se quem conectou o Jira tem acesso a ele.'),
             default => throw new JiraException("O Jira respondeu com erro {$response->status()}."),
         };
     }

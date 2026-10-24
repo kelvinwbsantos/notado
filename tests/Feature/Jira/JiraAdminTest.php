@@ -1,13 +1,13 @@
 <?php
 
-use App\Jira\JiraClient;
+use App\Models\JiraConnection;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
-    config(['services.jira' => ['url' => 'https://acme.atlassian.net', 'email' => 'bot@acme.com', 'token' => 'token']]);
+    connectJira();
 
     $this->admin = User::factory()->create();
     $this->admin->forceFill(['is_admin' => true])->save();
@@ -16,7 +16,6 @@ beforeEach(function () {
     $this->pedro = User::factory()->create(['team_id' => $this->team->id, 'email' => 'pedro@acme.com']);
 
     Http::fake([
-        '*/rest/api/3/myself' => Http::response(['displayName' => 'Notado Bot']),
         '*/rest/api/3/project/PROD/statuses' => Http::response([['statuses' => [
             ['name' => 'Em andamento', 'statusCategory' => ['key' => 'indeterminate']],
             ['name' => 'Code Review', 'statusCategory' => ['key' => 'indeterminate']],
@@ -47,14 +46,13 @@ test('the integration page shows the connection and suggested status roles', fun
             ->has('members', 2));
 });
 
-test('the page explains what is missing when jira is not configured', function () {
-    config(['services.jira' => ['url' => null, 'email' => null, 'token' => null]]);
-    app()->forgetInstance(JiraClient::class);
+test('the page explains what is missing when jira is not connected', function () {
+    JiraConnection::query()->delete();
 
     $this->actingAs($this->admin)
         ->get(route('admin.jira.show', $this->team))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('connection.error', 'O Jira ainda não está configurado. Preencha JIRA_URL, JIRA_EMAIL e JIRA_API_TOKEN no .env.')
+            ->where('connection.error', 'O Notado ainda não está conectado ao Jira. Conecte em Administração › Jira.')
             ->where('statuses', []));
 });
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\JiraConnection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,7 +45,21 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * A working OAuth connection to the "acme" Jira Cloud site.
+ */
+function connectJira(array $attributes = []): JiraConnection
 {
-    // ..
+    config(['services.jira.client_id' => 'client-id', 'services.jira.client_secret' => 'client-secret']);
+
+    return JiraConnection::create([
+        'cloud_id' => 'cloud-1',
+        'site_url' => 'https://acme.atlassian.net',
+        'site_name' => 'acme',
+        'account_name' => 'Notado Bot',
+        'access_token' => 'access-token',
+        'refresh_token' => 'refresh-token',
+        'expires_at' => now()->addHour(),
+        ...$attributes,
+    ]);
 }

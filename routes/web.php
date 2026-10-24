@@ -31,6 +31,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::middleware(['auth', 'verified', 'can:administer'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('jira', [Admin\JiraConnectionController::class, 'show'])->name('jira-connection.show');
+    Route::get('jira/conectar', [Admin\JiraConnectionController::class, 'connect'])->name('jira-connection.connect');
+    Route::get('jira/callback', [Admin\JiraConnectionController::class, 'callback'])->name('jira-connection.callback');
+    Route::post('jira/site', [Admin\JiraConnectionController::class, 'selectSite'])->name('jira-connection.site');
+    Route::delete('jira', [Admin\JiraConnectionController::class, 'disconnect'])->name('jira-connection.disconnect');
     Route::get('equipes', [Admin\TeamController::class, 'index'])->name('teams.index');
     Route::post('equipes', [Admin\TeamController::class, 'store'])->name('teams.store');
     Route::patch('equipes/{team}', [Admin\TeamController::class, 'update'])->name('teams.update');
